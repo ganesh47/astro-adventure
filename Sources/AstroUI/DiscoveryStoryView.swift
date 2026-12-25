@@ -207,8 +207,14 @@ struct DiscoveryStoryView: View {
 
             storyDetails(slide: slide, compact: compact)
         }
-        .shadow(color: .black.opacity(0.8), radius: 12, y: 4)
-        .padding(.bottom, compact ? 4 : 28)
+        .foregroundStyle(.white)
+        .padding(compact ? 14 : 24)
+        .background(
+            .black.opacity(0.86),
+            in: RoundedRectangle(cornerRadius: compact ? 16 : 24, style: .continuous)
+        )
+        .padding(.vertical, compact ? 8 : 18)
+        .padding(.bottom, compact ? 4 : 10)
     }
 
     private func storyDetails(slide: DiscoverySlide, compact: Bool) -> some View {
@@ -328,7 +334,7 @@ struct DiscoveryStoryView: View {
                         : "chevron.right"
                 )
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.borderedProminent).touchProminentContrast()
             .controlSize(compact ? .small : .large)
             .focused($focusedControl, equals: .next)
             .accessibilityIdentifier("story.next")

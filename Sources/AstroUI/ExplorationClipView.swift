@@ -196,7 +196,7 @@ struct ExplorationClipView: View {
             Text("Let's use pictures instead. Your playground is ready.")
                 .font(.headline).multilineTextAlignment(.center)
             Button("Try it in the playground", systemImage: "gamecontroller.fill") { close() }
-                .buttonStyle(.borderedProminent).focused($primaryFocused)
+                .buttonStyle(.borderedProminent).touchProminentContrast().focused($primaryFocused)
                 .accessibilityIdentifier("playground.clip.try")
         } else if playback.pendingCheckpoint != nil || playback.seconds >= playback.duration {
             Text(
@@ -210,7 +210,7 @@ struct ExplorationClipView: View {
             .font(.headline).multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             Button("Try it in the playground", systemImage: "gamecontroller.fill") { close() }
-                .buttonStyle(.borderedProminent).focused($primaryFocused)
+                .buttonStyle(.borderedProminent).touchProminentContrast().focused($primaryFocused)
                 .accessibilityIdentifier("playground.clip.try")
             if playback.pendingCheckpoint != nil {
                 Button("Continue film", systemImage: "play.fill") {
@@ -226,7 +226,7 @@ struct ExplorationClipView: View {
                 playback.isPlaying ? "Pause film" : "Play film",
                 systemImage: playback.isPlaying ? "pause.fill" : "play.fill"
             ) { toggle() }
-            .buttonStyle(.borderedProminent).focused($primaryFocused)
+            .buttonStyle(.borderedProminent).touchProminentContrast().focused($primaryFocused)
             .disabled(!player.isReady || scenePhase != .active || session.overlay != .clip)
             .accessibilityIdentifier("playground.clip.play")
             if television {

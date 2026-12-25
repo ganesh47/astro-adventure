@@ -11,9 +11,11 @@
 		078822A883737554EE518669 /* ReviewedScientificQuestionFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = AECB4DD08451C6322DAAD23C /* ReviewedScientificQuestionFixture.swift */; };
 		09466088699472BA793B7E43 /* DestinationMenuLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28EA3FDA88315D07D79677CF /* DestinationMenuLayoutTests.swift */; };
 		146E87751AAABFC382E068A2 /* AstroAdventureTVApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8664A150D211D1E5F844B5F9 /* AstroAdventureTVApp.swift */; };
+		20B03CE2FAD9A5AAB8E38751 /* JourneyUsabilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E737191A00AB8975D0517A49 /* JourneyUsabilityTests.swift */; };
 		2C530A9A664D9D2BE255426E /* QuestionExperienceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 285FDFE5333B3A836D13105C /* QuestionExperienceTests.swift */; };
 		3778C5FE61C1CA2B4C6139D6 /* AstroAdventureIOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86F6F81C93F4ADDB7373A2F1 /* AstroAdventureIOSApp.swift */; };
 		3952C134EFC36CEC317F449D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EDF46344DD5BC7F6DBA36CE2 /* Assets.xcassets */; };
+		3D48766F7BA236D024EE6DFF /* JourneyUsabilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E737191A00AB8975D0517A49 /* JourneyUsabilityTests.swift */; };
 		546B72FFA14EAEA76EA39A44 /* ReviewedScientificQuestionFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = AECB4DD08451C6322DAAD23C /* ReviewedScientificQuestionFixture.swift */; };
 		54A1C09B703A573566394828 /* ExplorationPlaygroundTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC3BCC5028E7A1CE09A015BF /* ExplorationPlaygroundTests.swift */; };
 		54BD1498BAE310010D3FB407 /* AstroUI in Frameworks */ = {isa = PBXBuildFile; productRef = A5A7EE07D38D75EACEB60D83 /* AstroUI */; };
@@ -54,7 +56,6 @@
 		0350B463EBBB4EF1ECD50FC1 /* DiscoveryFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryFlowTests.swift; sourceTree = "<group>"; };
 		0C6F53AEA0E024CF5883507B /* Astro Adventure.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "Astro Adventure.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		259C8A44EA0E44BBF83446D8 /* DestinationMenuLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DestinationMenuLayoutTests.swift; sourceTree = "<group>"; };
-		2606A9B91A9C780E3698B398 /* question-revamp */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "question-revamp"; path = .; sourceTree = SOURCE_ROOT; };
 		285FDFE5333B3A836D13105C /* QuestionExperienceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionExperienceTests.swift; sourceTree = "<group>"; };
 		28EA3FDA88315D07D79677CF /* DestinationMenuLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DestinationMenuLayoutTests.swift; sourceTree = "<group>"; };
 		3D654AEADE4132F3F788534D /* AstroAdventure-tvOS-UITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = "AstroAdventure-tvOS-UITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -64,9 +65,11 @@
 		86F6F81C93F4ADDB7373A2F1 /* AstroAdventureIOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AstroAdventureIOSApp.swift; sourceTree = "<group>"; };
 		AECB4DD08451C6322DAAD23C /* ReviewedScientificQuestionFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewedScientificQuestionFixture.swift; sourceTree = "<group>"; };
 		C28C2A2F10FFC441F77F6F67 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		2606A9B91A9C780E3698B398 /* AstroAdventureKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = AstroAdventureKit; path = .; sourceTree = SOURCE_ROOT; };
 		D1453C7EA037C17F97F4ADDA /* GravityPlaygroundTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GravityPlaygroundTests.swift; sourceTree = "<group>"; };
 		D37B5D07C8F584E9A0B8FCD8 /* PlanetAdventureFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanetAdventureFlowTests.swift; sourceTree = "<group>"; };
 		DC3BCC5028E7A1CE09A015BF /* ExplorationPlaygroundTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplorationPlaygroundTests.swift; sourceTree = "<group>"; };
+		E737191A00AB8975D0517A49 /* JourneyUsabilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyUsabilityTests.swift; sourceTree = "<group>"; };
 		E915FD8B4BCDCF0E02D7DB05 /* GravityPlaygroundTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GravityPlaygroundTests.swift; sourceTree = "<group>"; };
 		EDF46344DD5BC7F6DBA36CE2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F748344C2CF42FF69231B134 /* Astro Adventure.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "Astro Adventure.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -135,7 +138,7 @@
 		6A9B87235407B9F27022339F /* Packages */ = {
 			isa = PBXGroup;
 			children = (
-				2606A9B91A9C780E3698B398 /* question-revamp */,
+				2606A9B91A9C780E3698B398 /* AstroAdventureKit */,
 			);
 			name = Packages;
 			sourceTree = "<group>";
@@ -155,6 +158,7 @@
 		6B21B45FA7D69452A2946EC0 /* SharedUITests */ = {
 			isa = PBXGroup;
 			children = (
+				E737191A00AB8975D0517A49 /* JourneyUsabilityTests.swift */,
 				AECB4DD08451C6322DAAD23C /* ReviewedScientificQuestionFixture.swift */,
 			);
 			path = SharedUITests;
@@ -394,6 +398,7 @@
 				D1AAFA1A295A9E336E2D39FC /* DiscoveryFlowTests.swift in Sources */,
 				D74D8CCBC79C547E9D6349D4 /* ExplorationPlaygroundTests.swift in Sources */,
 				7024CEC9BCA841DB627515B5 /* GravityPlaygroundTests.swift in Sources */,
+				3D48766F7BA236D024EE6DFF /* JourneyUsabilityTests.swift in Sources */,
 				2C530A9A664D9D2BE255426E /* QuestionExperienceTests.swift in Sources */,
 				078822A883737554EE518669 /* ReviewedScientificQuestionFixture.swift in Sources */,
 			);
@@ -406,6 +411,7 @@
 				AD7B8D4DFB2405FCF1A8C615 /* DestinationMenuLayoutTests.swift in Sources */,
 				54A1C09B703A573566394828 /* ExplorationPlaygroundTests.swift in Sources */,
 				B8EFB109E619F00A97310423 /* GravityPlaygroundTests.swift in Sources */,
+				20B03CE2FAD9A5AAB8E38751 /* JourneyUsabilityTests.swift in Sources */,
 				A9F1C4257F6DD96942649B9B /* PlanetAdventureFlowTests.swift in Sources */,
 				DAA6A7F02D6F1DCE322CE3BC /* QuestionExperienceTests.swift in Sources */,
 				546B72FFA14EAEA76EA39A44 /* ReviewedScientificQuestionFixture.swift in Sources */,

@@ -70,7 +70,7 @@ struct QuizChallengeView: View {
                                 .font(.headline)
                                 .padding(.horizontal, 16).padding(.vertical, compact ? 3 : 8)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.borderedProminent).touchProminentContrast()
                         .focused($focusedControl, equals: .check)
                         .disabled(
                             session.selectedQuizChoiceID == nil || session.isQuestionInputBlocked
@@ -254,12 +254,15 @@ struct QuizChallengeView: View {
                         }
                         .focused($focusedControl, equals: .practice)
                         .accessibilityIdentifier("\(identifierPrefix).time.practice")
-                    }.buttonStyle(.borderedProminent).questionFocusSection()
+                    }.buttonStyle(.borderedProminent).touchProminentContrast()
+                        .questionFocusSection()
                 } else if session.questionClock.pauseReasons.contains(.awaitingResume) {
                     Button("Resume Challenge") {
                         session.resumeQuestionChallenge(interaction: interaction)
                     }
-                    .buttonStyle(.borderedProminent).focused($focusedControl, equals: .resume)
+                    .buttonStyle(.borderedProminent).touchProminentContrast().focused(
+                        $focusedControl, equals: .resume
+                    )
                     .accessibilityIdentifier("\(identifierPrefix).time.resume")
                 } else {
                     HStack {

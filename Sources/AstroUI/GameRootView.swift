@@ -351,6 +351,12 @@ public struct GameRootView: View {
                 headerControls
             }
         }
+        #if os(tvOS)
+            .focusSection()
+            .onMoveCommand { direction in
+                if direction == .down { primaryActionFocused = true }
+            }
+        #endif
     }
 
     private func headerBrand(compact: Bool) -> some View {
@@ -373,8 +379,16 @@ public struct GameRootView: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
             : AnyLayout(HStackLayout(spacing: 12))
         return layout {
-            Button("Passport", systemImage: "book.closed.fill") { showingPassport = true }
-                .accessibilityIdentifier("playground.passport")
+            Button {
+                showingPassport = true
+            } label: {
+                Label("Passport", systemImage: "book.closed.fill")
+                    #if os(iOS)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    #endif
+            }
+            .accessibilityIdentifier("playground.passport")
 
             Menu {
                 ForEach(AgeBand.allCases) { ageBand in
@@ -390,11 +404,88 @@ public struct GameRootView: View {
             } label: {
                 Label(session.ageBand.modeName, systemImage: "person.2.fill")
                     .fixedSize(horizontal: false, vertical: true)
+                    #if os(iOS)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    #endif
             }
             .disabled(session.isRoundInProgress || isPlanetAdventurePhase || isVideoPhase)
             .accessibilityLabel(
                 "Explorer mode, \(session.ageBand.modeName), \(session.ageBand.displayName)"
             )
+            .accessibilityIdentifier("explorer.mode")
+        }
+    }
+
+    private var savedPhotoSafari: PhotoSafari? {
+        guard !usesLegacyPlaygrounds, let cursor = session.progress.explorationCursor else {
+            return nil
+        }
+        return PhotoSafariCatalog.safaris.first {
+            $0.id == cursor.adventureID
+                || $0.destinationID
+                    == ExplorationCatalog.adventures.first {
+                        $0.id == cursor.adventureID
+                    }?.destinationID
+        }
+    }
+
+    private var savedPlayground: ExplorationAdventure? {
+        guard usesLegacyPlaygrounds, let cursor = session.progress.explorationCursor else {
+            return nil
+        }
+        return ExplorationCatalog.adventures.first { $0.id == cursor.adventureID }
+    }
+
+    private var hasResumableAdventure: Bool {
+        savedPhotoSafari != nil || savedPlayground != nil || session.hasSavedAdventure
+    }
+
+    @ViewBuilder
+    private var welcomeActions: some View {
+        if let safari = savedPhotoSafari {
+            primaryButton("Continue \(safari.title)", systemImage: "play.fill") {
+                openPhotoSafari(safari)
+            }
+            .accessibilityIdentifier("safari.return")
+        } else if let playground = savedPlayground {
+            primaryButton("Continue \(playground.title)", systemImage: "play.fill") {
+                openPlayground(playground)
+            }
+            .accessibilityIdentifier("playground.return")
+        } else if session.hasSavedAdventure {
+            primaryButton(
+                "Resume \(session.savedAdventureTitle ?? "Adventure")", systemImage: "play.fill"
+            ) {
+                session.resumeSavedAdventure()
+            }
+            .accessibilityIdentifier("adventure.resume")
+        } else {
+            primaryButton(
+                session.completedDestinationCount > 0 ? "Continue Adventure" : "Begin Adventure",
+                systemImage: "rocket.fill", action: beginWorldSelection
+            )
+            .accessibilityIdentifier("adventure.begin")
+        }
+        if hasResumableAdventure {
+            secondaryButton(
+                "Choose another world", systemImage: "globe.americas.fill",
+                action: beginWorldSelection
+            )
+            .accessibilityIdentifier("adventure.begin")
+        }
+    }
+
+    private func beginWorldSelection() {
+        session.confirm()
+        selectRecommendedDestination()
+    }
+
+    private func selectRecommendedDestination() {
+        if session.phase == .navigation, let recommendation = recommendedLesson,
+            let index = session.lessons.firstIndex(where: { $0.id == recommendation.id })
+        {
+            session.selectDestination(at: index)
         }
     }
 
@@ -404,61 +495,23 @@ public struct GameRootView: View {
             switch session.phase {
             case .missionPrompt:
                 Text(
-                    session.completedDestinationCount > 0
+                    hasResumableAdventure || session.completedDestinationCount > 0
                         ? "Welcome back, Explorer!"
                         : "Mission Control calling!"
                 )
                 .font((compact ? Font.title2 : Font.largeTitle).bold())
                 .multilineTextAlignment(.center)
                 Text(
-                    session.completedDestinationCount > 0
-                        ? "Mission Control is ready! Collect discovery stamps by exploring new worlds."
-                        : "Spot a rover, find Saturn’s rings, and collect real space photos."
+                    hasResumableAdventure
+                        ? "Your adventure is saved. Continue where you left off, or choose another world."
+                        : session.completedDestinationCount > 0
+                            ? "Mission Control is ready! Collect discovery stamps by exploring new worlds."
+                            : "Spot a rover, find Saturn’s rings, and collect real space photos."
                 )
                 .font(compact ? .subheadline : .title3)
                 .multilineTextAlignment(.center)
                 missionSteps(compact: compact)
-                primaryButton(
-                    session.completedDestinationCount > 0
-                        ? "Continue Adventure"
-                        : "Begin Adventure",
-                    systemImage: "rocket.fill"
-                ) {
-                    session.confirm()
-                }
-                .accessibilityIdentifier("adventure.begin")
-                if let cursor = session.progress.explorationCursor,
-                    let safari = PhotoSafariCatalog.safaris.first(where: {
-                        $0.id == cursor.adventureID
-                            || $0.destinationID
-                                == ExplorationCatalog.adventures.first(where: {
-                                    $0.id == cursor.adventureID
-                                })?.destinationID
-                    }), !usesLegacyPlaygrounds
-                {
-                    secondaryButton("Return to \(safari.title)", systemImage: "play.fill") {
-                        openPhotoSafari(safari)
-                    }
-                    .accessibilityIdentifier("safari.return")
-                } else if let cursor = session.progress.explorationCursor,
-                    let adventure = ExplorationCatalog.adventures.first(where: {
-                        $0.id == cursor.adventureID
-                    }), usesLegacyPlaygrounds
-                {
-                    secondaryButton("Return to \(adventure.title)", systemImage: "play.fill") {
-                        openPlayground(adventure)
-                    }
-                    .accessibilityIdentifier("playground.return")
-                }
-                if session.hasSavedAdventure {
-                    secondaryButton(
-                        "Resume \(session.savedAdventureTitle ?? "Adventure")",
-                        systemImage: "play.fill"
-                    ) {
-                        session.resumeSavedAdventure()
-                    }
-                    .accessibilityIdentifier("adventure.resume")
-                }
+                welcomeActions
                 #if os(tvOS)
                     Label(
                         "Press Back on the Siri Remote to leave",
@@ -641,6 +694,9 @@ public struct GameRootView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(compact ? .small : .regular)
                 .tint(selectedSection == section ? .cyan : .gray.opacity(0.55))
+                #if os(iOS)
+                    .foregroundStyle(selectedSection == section ? Color.black : Color.white)
+                #endif
                 .accessibilityHint("Shows \(section.title) adventures")
                 .accessibilityIdentifier("destination.section.\(section.rawValue)")
             }
@@ -806,6 +862,7 @@ public struct GameRootView: View {
         session.exploreNextDestination()
         selectedSection =
             session.focusedLesson?.id == "space-technology-lab" ? .technologyLab : .solarSystem
+        selectRecommendedDestination()
     }
 
     private var pausePanel: some View {
@@ -895,6 +952,10 @@ public struct GameRootView: View {
     }
 
     private func openPhotoSafari(_ safari: PhotoSafari) {
+        if let index = session.lessons.firstIndex(where: { $0.id == safari.destinationID }) {
+            selectedSection = .solarSystem
+            session.selectDestination(at: index)
+        }
         photoSafari = PhotoSafariSession(safari: safari, progress: session.progress)
     }
 
@@ -959,6 +1020,9 @@ public struct GameRootView: View {
         .fixedSize(horizontal: false, vertical: true)
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
+        #if os(iOS)
+            .foregroundStyle(.black)
+        #endif
         .focused($primaryActionFocused)
     }
 

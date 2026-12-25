@@ -70,7 +70,7 @@ struct QuestionFeedbackView: View {
                     Button(session.wasLastAnswerCorrect ? "Continue" : "Try Again") {
                         session.continueQuestionFeedback(interaction: interaction)
                     }
-                    .font(.headline).buttonStyle(.borderedProminent)
+                    .font(.headline).buttonStyle(.borderedProminent).touchProminentContrast()
                     .focused($continueFocused)
                     .disabled(isPaused)
                     .accessibilityIdentifier("\(identifierPrefix).continue")

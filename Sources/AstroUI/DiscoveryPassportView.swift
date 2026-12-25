@@ -9,16 +9,28 @@ struct DiscoveryPassportView: View {
     let lessons: [DestinationLesson]
     let onClose: () -> Void
     @State private var selectedPhoto: PhotoSafariStop?
+    @FocusState private var focusedPhotoID: String?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    #if os(tvOS)
+        @ScaledMetric(relativeTo: .headline) private var photoTitleHeight: CGFloat = 130
+    #else
+        @ScaledMetric(relativeTo: .headline) private var photoTitleHeight: CGFloat = 64
+    #endif
 
     var body: some View {
         GeometryReader { geometry in
             let compact = geometry.size.height < 550
             VStack(alignment: .leading, spacing: compact ? 12 : 24) {
-                HStack {
+                let headerLayout =
+                    dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                    : AnyLayout(HStackLayout())
+                headerLayout {
                     Text("Your Discovery Passport")
                         .font(compact ? .title2.bold() : .largeTitle.bold())
                     Spacer()
-                    Button("Back to worlds", systemImage: "arrow.backward", action: onClose)
+                    Button("Close Passport", systemImage: "arrow.backward", action: onClose)
+                        .frame(minHeight: 44)
                         .accessibilityIdentifier("passport.close")
                 }
                 ScrollView {
@@ -40,20 +52,51 @@ struct DiscoveryPassportView: View {
     }
 
     private func photoDetail(_ stop: PhotoSafariStop) -> some View {
-        VStack(spacing: 20) {
-            if let photo = stop.discoveryPhoto {
-                SpacePhotoImage(photo: photo).frame(maxHeight: .infinity)
-                Text(stop.title).font(.title.bold())
-                Text(stop.fact.text(for: progress.selectedAgeBand)).font(.title3)
-                Text(photo.caption).font(.body)
-                Text(photo.credit).font(.caption)
+        GeometryReader { geometry in
+            let wide =
+                geometry.size.width > geometry.size.height * 1.35
+                && !dynamicTypeSize.isAccessibilitySize
+            ScrollView {
+                let layout =
+                    wide
+                    ? AnyLayout(HStackLayout(alignment: .center, spacing: 24))
+                    : AnyLayout(VStackLayout(spacing: 20))
+                layout {
+                    if let photo = stop.discoveryPhoto {
+                        SpacePhotoImage(photo: photo)
+                            .frame(
+                                width: wide ? min(500, geometry.size.width * 0.4) : nil,
+                                height: wide
+                                    ? max(160, geometry.size.height - 40)
+                                    : min(400, max(200, geometry.size.height * 0.45))
+                            )
+                            .accessibilityIdentifier("passport.photo.image")
+                        VStack(spacing: 16) {
+                            Text(stop.title).font(.title2.bold())
+                            Text(stop.fact.text(for: progress.selectedAgeBand)).font(.title3)
+                                .accessibilityIdentifier("passport.photo.fact")
+                            Text(photo.caption).font(.body)
+                            Text(photo.credit).font(.caption)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(24)
+                .frame(maxWidth: 1200)
+                .frame(maxWidth: .infinity)
             }
-            Button("Back to passport") { selectedPhoto = nil }
-                .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier("passport.photo.close")
+            .accessibilityIdentifier("passport.photo.scroll")
         }
-        .multilineTextAlignment(.center).padding(36)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .safeAreaInset(edge: .bottom) {
+            Button("Back to passport") { selectedPhoto = nil }
+                .buttonStyle(.borderedProminent).controlSize(.large)
+                .tint(.yellow).foregroundStyle(.black)
+                .accessibilityIdentifier("passport.photo.close")
+                .padding(.horizontal, 24).padding(.vertical, 8)
+                .frame(maxWidth: .infinity)
+                .background(Color(red: 0.035, green: 0.055, blue: 0.095))
+        }
+        .multilineTextAlignment(.center)
         .background(Color(red: 0.035, green: 0.055, blue: 0.095).ignoresSafeArea())
         .preferredColorScheme(.dark)
     }
@@ -69,24 +112,64 @@ struct DiscoveryPassportView: View {
                             .title2.bold()
                         )
                         .accessibilityIdentifier("passport.collection.\(safari.destinationID)")
-                        HStack(spacing: 20) {
+                        LazyVGrid(
+                            columns: dynamicTypeSize.isAccessibilitySize
+                                ? [GridItem(.flexible())]
+                                : [GridItem(.adaptive(minimum: compact ? 220 : 300))],
+                            alignment: .leading,
+                            spacing: 24
+                        ) {
                             ForEach(safari.stops) { stop in
                                 if let photo = stop.discoveryPhoto {
                                     Button {
                                         selectedPhoto = stop
                                     } label: {
-                                        VStack {
+                                        VStack(spacing: 12) {
                                             SpacePhotoImage(photo: photo)
                                                 .frame(height: compact ? 100 : 170)
-                                            Text(stop.title).font(.headline)
-                                                .lineLimit(2).multilineTextAlignment(.center)
+                                                .clipped()
+                                            Text(stop.title)
+                                                .font(.headline)
+                                                .lineLimit(nil)
+                                                .multilineTextAlignment(.center)
+                                                .fixedSize(horizontal: false, vertical: true)
+                                                .frame(maxWidth: .infinity)
+                                                .frame(minHeight: photoTitleHeight, alignment: .top)
                                         }
+                                        .frame(maxWidth: .infinity)
+                                        #if os(tvOS)
+                                            .padding(16)
+                                            .foregroundStyle(.white)
+                                            .background(
+                                                Color(red: 0.075, green: 0.1, blue: 0.16),
+                                                in: RoundedRectangle(cornerRadius: 18)
+                                            )
+                                            .overlay {
+                                                RoundedRectangle(cornerRadius: 18)
+                                                .stroke(
+                                                    focusedPhotoID == stop.id
+                                                        ? Color.white : Color.clear,
+                                                    lineWidth: 3)
+                                            }
+                                        #endif
                                     }
-                                    .buttonStyle(.bordered)
+                                    #if os(tvOS)
+                                        .buttonStyle(.card)
+                                    #else
+                                        .buttonStyle(.bordered)
+                                    #endif
+                                    .frame(maxWidth: .infinity)
+                                    #if os(tvOS)
+                                        .focused($focusedPhotoID, equals: stop.id)
+                                    #endif
+                                    .accessibilityLabel(stop.title)
                                     .accessibilityIdentifier("passport.photo.\(stop.id)")
                                 }
                             }
                         }
+                        #if os(tvOS)
+                            .padding(.horizontal, 16)
+                        #endif
                     }
                 }
             }
@@ -114,13 +197,20 @@ struct DiscoveryPassportView: View {
                 .font(.headline)
             }
             Text("World stamps").font(.title2.bold())
+            if !lessons.contains(where: { progress.destinations[$0.id]?.isQuizCompleted == true }) {
+                Text("Your world stamps appear here as you complete adventures.")
+                    .font(.body)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             LazyVGrid(
-                columns: [GridItem(.adaptive(minimum: 200))], alignment: .leading, spacing: 20
+                columns: [GridItem(.adaptive(minimum: stampMinimumWidth))],
+                alignment: .leading, spacing: 20
             ) {
                 ForEach(lessons) { lesson in
                     if progress.destinations[lesson.id]?.isQuizCompleted == true {
                         Label(lesson.displayName, systemImage: "checkmark.seal.fill")
                             .font(.headline).foregroundStyle(.yellow)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
@@ -130,5 +220,13 @@ struct DiscoveryPassportView: View {
             .font(.body).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private var stampMinimumWidth: CGFloat {
+        #if os(tvOS)
+            400
+        #else
+            200
+        #endif
     }
 }
