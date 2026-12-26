@@ -1,122 +1,24 @@
 name: Xcode Cloud TestFlight
 
-on:
-  workflow_run:
-    workflows:
-      - Continuous Integration
-    types:
-      - completed
-    branches:
-      - main
+# Local proposal: remove automatic delivery before any product merge.
+# Manual dispatch records a skipped workflow; it cannot allocate a runner,
+# obtain secrets, check out source, install tools, start Cloud or distribute.
+"on":
   workflow_dispatch:
-    inputs:
-      source_branch:
-        description: Git branch for Xcode Cloud to build
-        required: true
-        default: main
-        type: string
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: xcode-cloud-testflight
   cancel-in-progress: false
 
 jobs:
-  trigger:
-    name: Trigger and monitor Xcode Cloud
-    if: >-
-      vars.XCODE_CLOUD_WORKFLOW_ID != '' &&
-      (
-        github.event_name == 'workflow_dispatch' ||
-        (
-          github.event.workflow_run.conclusion == 'success' &&
-          github.event.workflow_run.event == 'push' &&
-          github.event.workflow_run.head_branch == 'main'
-        )
-      )
+  release-paused:
+    name: Release disabled pending independent verification
+    if: ${{ false }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    environment: testflight-release
-
+    timeout-minutes: 1
     steps:
-      - name: Checkout validated source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-          persist-credentials: false
-
-      - name: Install App Store Connect client dependencies
-        run: pip3 install --requirement ci_scripts/requirements.txt
-
-      - name: Trigger Xcode Cloud
-        id: trigger
-        env:
-          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
-          XCODE_CLOUD_WORKFLOW_ID: ${{ vars.XCODE_CLOUD_WORKFLOW_ID }}
-          XCODE_CLOUD_SOURCE_BRANCH: ${{ inputs.source_branch || 'main' }}
-        run: |
-          python3 ci_scripts/xcode_cloud.py trigger \
-            --workflow-id "$XCODE_CLOUD_WORKFLOW_ID" \
-            --branch "$XCODE_CLOUD_SOURCE_BRANCH"
-
-      - name: Wait for Xcode Cloud
-        id: wait
-        continue-on-error: true
-        env:
-          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
-        run: |
-          python3 ci_scripts/xcode_cloud.py wait \
-            --build-run-id "${{ steps.trigger.outputs.build_run_id }}" \
-            --timeout-seconds 5100 \
-            --poll-seconds 30
-
-      - name: Publish signed tvOS fallback
-        id: publish
-        if: steps.wait.outcome == 'failure'
-        env:
-          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
-        run: |
-          python3 ci_scripts/xcode_cloud.py publish-tvos \
-            --build-run-id "${{ steps.trigger.outputs.build_run_id }}" \
-            --app-id "6794763212" \
-            --beta-group-id "d6fddb1e-a5e9-4c1f-99cd-8cf3d24c7f78" \
-            --timeout-seconds 1200 \
-            --poll-seconds 15
-
-      - name: Verify processed internal TestFlight builds
-        id: verify
-        if: steps.wait.outcome == 'success' || steps.publish.outcome == 'success'
-        env:
-          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
-          EXPECTED_SOURCE_SHA: ${{ github.event.workflow_run.head_sha || '' }}
-        run: |
-          python3 ci_scripts/xcode_cloud.py verify-testflight \
-            --build-run-id "${{ steps.trigger.outputs.build_run_id }}" \
-            --app-id "6794763212" \
-            --beta-group-id "d6fddb1e-a5e9-4c1f-99cd-8cf3d24c7f78" \
-            --expected-source-sha "$EXPECTED_SOURCE_SHA" \
-            --timeout-seconds 600 \
-            --poll-seconds 15
-
-      - name: Add App Store Connect summary
-        if: always() && steps.trigger.outputs.build_run_id != ''
-        env:
-          BUILD_RUN_ID: ${{ steps.trigger.outputs.build_run_id }}
-        run: |
-          {
-            echo "## Xcode Cloud TestFlight"
-            echo
-            echo "- Build run ID: \`$BUILD_RUN_ID\`"
-            echo "- App: Astro Adventure: Space Quest"
-            echo "- App Store Connect ID: \`6794763212\`"
-          } >> "$GITHUB_STEP_SUMMARY"
+      # A second stop if the job condition is accidentally removed.
+      - name: Refuse release
+        run: exit 1
