@@ -91,6 +91,9 @@ struct QuizChallengeView: View {
         }
         .background(Color(red: 0.02, green: 0.035, blue: 0.08).opacity(0.97))
         .preferredColorScheme(.dark)
+        #if os(tvOS)
+            .defaultFocus($focusedControl, preferredFocus)
+        #endif
         .animation(
             reduceMotion ? nil : .easeOut(duration: 0.22), value: session.selectedQuizChoiceID
         )
@@ -116,10 +119,16 @@ struct QuizChallengeView: View {
         }
         .onChange(of: isPaused) {
             synchronizePauses()
+            #if os(tvOS)
+                if !isPaused { focusAnswer() }
+            #endif
             speakQuestion()
         }
         .onChange(of: scenePhase) {
             synchronizePauses()
+            #if os(tvOS)
+                if scenePhase == .active { focusAnswer() }
+            #endif
             speakQuestion()
         }
         .onChange(of: narrationEnabled) { speakQuestion() }
@@ -220,8 +229,10 @@ struct QuizChallengeView: View {
                             .manual, .appInactive, .awaitingResume, .story, .feedback,
                         ])
                 )
-                .accessibilityElement(children: .ignore)
-                .accessibilityAddTraits(.isButton)
+                #if !os(tvOS)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityAddTraits(.isButton)
+                #endif
                 .accessibilityLabel("Answer \(index + 1): \(choice.text)")
                 .accessibilityValue(selected ? "Selected" : "Not selected")
                 .accessibilityHint(
@@ -352,13 +363,19 @@ struct QuizChallengeView: View {
         }.font(.subheadline).buttonStyle(.bordered).questionFocusSection()
     }
 
-    private func focusAnswer() {
-        if session.questionClock.pauseReasons.contains(.awaitingResume) {
-            focusedControl = .resume
-        } else {
-            focusedControl = .answer(
-                session.selectedQuizChoiceID ?? session.currentQuiz?.choices.first?.id ?? "")
+    private var preferredFocus: Control? {
+        guard !isPaused, scenePhase == .active else { return nil }
+        if session.questionClock.mode == .challenge {
+            if session.questionClock.isExpired { return .moreTime }
+            if session.questionClock.pauseReasons.contains(.awaitingResume) { return .resume }
         }
+        guard let choice = session.selectedQuizChoiceID ?? session.currentQuiz?.choices.first?.id
+        else { return nil }
+        return .answer(choice)
+    }
+
+    private func focusAnswer() {
+        focusedControl = preferredFocus
     }
 
     private func synchronizePauses() {

@@ -32,6 +32,7 @@ struct DiscoveryStoryView: View {
     @FocusState private var focusedControl: StoryControl?
 
     private enum StoryControl: Hashable {
+        case header
         case worlds
         case previous
         case narration
@@ -51,7 +52,7 @@ struct DiscoveryStoryView: View {
                 ScrollViewReader { storyScroll in
                     ScrollView {
                         VStack(alignment: .leading, spacing: compact ? 6 : 0) {
-                            storyHeader(slide: slide, compact: compact)
+                            focusableStoryHeader(slide: slide, compact: compact)
                             Spacer(minLength: compact ? 4 : 8)
                             storyCopy(slide: slide, compact: compact)
                             storyControls(compact: compact)
@@ -67,7 +68,15 @@ struct DiscoveryStoryView: View {
                     }
                     .accessibilityIdentifier("story.scroll")
                     .onChange(of: selectedIndex) {
-                        storyScroll.scrollTo("story.top", anchor: .top)
+                        #if os(tvOS)
+                            var transaction = Transaction(animation: nil)
+                            transaction.disablesAnimations = true
+                            withTransaction(transaction) {
+                                storyScroll.scrollTo("story.top", anchor: .top)
+                            }
+                        #else
+                            storyScroll.scrollTo("story.top", anchor: .top)
+                        #endif
                     }
                 }
                 .background {
@@ -114,7 +123,11 @@ struct DiscoveryStoryView: View {
                 }
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.45), value: selectedIndex)
                 .onAppear {
-                    focusedControl = .next
+                    #if os(tvOS)
+                        focusedControl = .header
+                    #else
+                        focusedControl = .next
+                    #endif
                     speakCurrentSlide()
                 }
                 .onChange(of: selectedIndex) {
@@ -141,12 +154,34 @@ struct DiscoveryStoryView: View {
             }
         }
         .onChange(of: isPaused) {
+            #if os(tvOS)
+                if !isPaused, scenePhase == .active { focusedControl = .header }
+            #endif
             speakCurrentSlide()
         }
         .onChange(of: scenePhase) {
+            #if os(tvOS)
+                if scenePhase == .active, !isPaused { focusedControl = .header }
+            #endif
             speakCurrentSlide()
         }
         .preferredColorScheme(.dark)
+        #if os(tvOS)
+            .defaultFocus($focusedControl, .header)
+        #endif
+    }
+
+    @ViewBuilder private func focusableStoryHeader(slide: DiscoverySlide, compact: Bool)
+        -> some View
+    {
+        #if os(tvOS)
+            storyHeader(slide: slide, compact: compact)
+                .focusable(!isPaused && scenePhase == .active)
+                .focused($focusedControl, equals: .header)
+                .accessibilityIdentifier("story.header")
+        #else
+            storyHeader(slide: slide, compact: compact)
+        #endif
     }
 
     private func storyHeader(slide: DiscoverySlide, compact: Bool) -> some View {
@@ -345,7 +380,11 @@ struct DiscoveryStoryView: View {
     private func showPreviousSlide() {
         guard selectedIndex > 0 else { return }
         selectedIndex -= 1
-        focusedControl = selectedIndex == 0 ? .next : .previous
+        #if os(tvOS)
+            focusedControl = .header
+        #else
+            focusedControl = selectedIndex == 0 ? .next : .previous
+        #endif
     }
 
     private func showNextSlideOrComplete() {
@@ -355,7 +394,11 @@ struct DiscoveryStoryView: View {
             return
         }
         selectedIndex += 1
-        focusedControl = .next
+        #if os(tvOS)
+            focusedControl = .header
+        #else
+            focusedControl = .next
+        #endif
     }
 
     private func speakCurrentSlide() {

@@ -191,6 +191,13 @@ final class DiscoveryFlowTests: XCTestCase {
         app.launch()
         select("adventure.resume")
         XCTAssertTrue(app.buttons["video.answer.0"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.state, .runningForeground)
+        let restoredFocus = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "hasFocus == true"),
+            object: app.buttons["video.answer.0"])
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [restoredFocus], timeout: 5), .completed,
+            "A restored film question must acquire native answer focus before remote navigation")
         capture("Television restored film question")
         solveQuestion(prefix: "video")
         XCTAssertTrue(app.buttons["video.play"].waitForExistence(timeout: 5))
@@ -269,7 +276,8 @@ final class DiscoveryFlowTests: XCTestCase {
             if target.hasFocus {
                 return
             }
-            let focused = app.buttons.matching(NSPredicate(format: "hasFocus == true")).firstMatch
+            let focused = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "hasFocus == true")).firstMatch
             guard focused.exists else {
                 remote.press(.down)
                 continue

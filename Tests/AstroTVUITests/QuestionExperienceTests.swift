@@ -101,6 +101,14 @@ final class QuestionExperienceTests: XCTestCase {
             let prefix = fixture.identifierPrefix
             XCTAssertTrue(app.staticTexts["\(prefix).question"].waitForExistence(timeout: 10))
             XCTAssertEqual(app.staticTexts["\(prefix).question"].label, fixture.quiz.prompt)
+            XCTAssertEqual(app.state, .runningForeground)
+            let restoredFocus = XCTNSPredicateExpectation(
+                predicate: NSPredicate(format: "hasFocus == true"),
+                object: app.buttons["\(prefix).answer.0"])
+            XCTAssertEqual(
+                XCTWaiter.wait(for: [restoredFocus], timeout: 5), .completed,
+                "Restored catalog questions must acquire native answer focus before remote navigation"
+            )
             for (index, choice) in fixture.quiz.choices.enumerated() {
                 let identifier = "\(prefix).answer.\(index)"
                 focus(identifier)
@@ -197,6 +205,10 @@ final class QuestionExperienceTests: XCTestCase {
                     self.visibleFrame(for: "story.progress").contains(progress.frame),
                     self.visibleFrame(for: "story.title").contains(title.frame)
                 else { return false }
+                let header = self.app.descendants(matching: .any).matching(
+                    identifier: "story.header"
+                ).firstMatch
+                guard header.exists, header.hasFocus else { return false }
                 if let expectedTitle, title.label != expectedTitle { return false }
                 if let previousTitle, title.label == previousTitle { return false }
                 return true
@@ -264,7 +276,8 @@ final class QuestionExperienceTests: XCTestCase {
         var previousHorizontal = false
         for _ in 0..<32 {
             if target.hasFocus { return }
-            let focused = app.buttons.matching(NSPredicate(format: "hasFocus == true")).firstMatch
+            let focused = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "hasFocus == true")).firstMatch
             guard focused.exists else {
                 remote.press(.down)
                 continue
