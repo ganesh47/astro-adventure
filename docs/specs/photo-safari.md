@@ -10,6 +10,10 @@ Each world has three short stops. A stop shows one spoken visual clue and two la
 
 On Apple TV, native card focus starts on the first photo. Left/right chooses a photo; Select opens it. Focus alone records nothing. The next action receives focus after a reveal. Options, Back, and Play/Pause pause the activity. Back closes an album photo before opening pause. Resume restores the current photo or clue. Utility controls stay out of the photo row. Touch uses the same content and state machine, with a compact landscape layout.
 
+Welcome makes an existing saved adventure the primary Continue action and keeps choosing another world secondary. First-time world selection chooses the recommended destination; reopening a saved Safari restores its destination in the world chooser. Touch Passport and Explorer Mode controls have at least 44 points of interactive height and dark text is used on bright primary fills.
+
+The Discovery Passport explains how an empty stamp section is populated and uses Close Passport regardless of entry point. Saved-photo detail wraps the complete fact, caption and credit in scrollable content, adapts image/text placement to the available space, and keeps Back to passport available independently of the content scroll. On TV, Down from the root header returns to the primary gameplay action; a newly opened Safari pause panel establishes focus on Continue.
+
 Clues and facts can be narrated. The narration preference persists and app narration stops while VoiceOver is active, on pause, on backgrounding, or on departure. Photos have spoken labels, and every action is a standard button. Layout respects safe areas and uses high contrast on a dark background. No activity requires motion or timed input.
 
 ## Real images

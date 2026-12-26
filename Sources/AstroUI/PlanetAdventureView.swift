@@ -417,7 +417,7 @@ struct PlanetAdventureView: View {
         Group {
             if prominent {
                 Button(action: perform) { Label(label, systemImage: icon).font(.headline.bold()) }
-                    .buttonStyle(.borderedProminent).tint(.cyan)
+                    .buttonStyle(.borderedProminent).touchProminentContrast().tint(.cyan)
             } else {
                 Button(action: perform) { Label(label, systemImage: icon).font(.headline.bold()) }
                     .buttonStyle(.bordered)

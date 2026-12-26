@@ -263,7 +263,7 @@ struct VideoLessonView: View {
                 session.isVideoPlaying ? "Pause" : "Play",
                 systemImage: session.isVideoPlaying ? "pause.fill" : "play.fill")
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.borderedProminent).touchProminentContrast()
         .disabled(!driver.isReady || isPaused || scenePhase != .active)
         .focused($primaryFocused)
         .accessibilityIdentifier(session.isVideoPlaying ? "video.pause" : "video.play")
@@ -299,7 +299,7 @@ struct VideoLessonView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Button("Check the clue") { session.continueVideoFallback() }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.borderedProminent).touchProminentContrast()
                 .focused($primaryFocused)
                 .accessibilityIdentifier("video.fallback")
             transcriptButton
@@ -379,7 +379,7 @@ struct VideoLessonView: View {
                 .font(compact ? .body : .title3)
                 .multilineTextAlignment(.center)
             Button(session.wasLastAnswerCorrect ? "Continue" : "Try again") { session.confirm() }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.borderedProminent).touchProminentContrast()
                 .focused($primaryFocused)
                 .accessibilityIdentifier("video.continue")
             if !session.wasLastAnswerCorrect {
@@ -402,7 +402,7 @@ struct VideoLessonView: View {
                 .font(compact ? .body : .title3)
                 .multilineTextAlignment(.center)
             Button("Continue exploring") { session.confirm() }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.borderedProminent).touchProminentContrast()
                 .focused($primaryFocused)
                 .accessibilityIdentifier("video.continue")
             transcriptButton
@@ -433,7 +433,7 @@ struct VideoLessonView: View {
                 }
                 Text(lesson?.credit ?? "").font(.caption)
                 Button("Back to discovery") { showingTranscript = false }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.borderedProminent).touchProminentContrast()
                     .accessibilityIdentifier("video.transcript.close")
             }
             .padding(40)

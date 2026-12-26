@@ -55,7 +55,7 @@ struct QuizRoundResultsView: View {
                             .font((compact ? Font.subheadline : Font.title3).weight(.bold))
                             .frame(minWidth: compact ? 210 : 290)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.borderedProminent).touchProminentContrast()
                     .tint(.cyan)
                     .controlSize(compact ? .regular : .large)
                     .focused($continueFocused)
